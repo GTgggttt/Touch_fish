@@ -14,14 +14,23 @@ from PyQt5.QtGui import QImage, QPixmap, QFont
 from ultralytics import YOLO
 
 from presence_tracker import EventType, PresenceTracker, build_alert_email
+from person_filter import filter_truncated_people
+
+# Linux 下 opencv-python 会把 Qt 路径指向其自带插件，与 PyQt5 的 Qt 冲突。
+# 必须在 cv2/ultralytics 导入后、创建 QApplication 前清理，保留其他自定义路径。
+if sys.platform.startswith("linux"):
+    for qt_env_var in ("QT_QPA_PLATFORM_PLUGIN_PATH", "QT_QPA_FONTDIR"):
+        if "/cv2/qt/" in os.environ.get(qt_env_var, "").replace("\\", "/"):
+            os.environ.pop(qt_env_var, None)
 
 # ================= 配置区域 =================
 SENDER_EMAIL = '2412231235@qq.com'
 AUTHORIZATION_CODE = 'quidivmprdkueaae'
 RECEIVER_EMAIL = '2412231235@qq.com'
 
-CODE_NAME = "摸鱼护盾"
+CODE_NAME = "人体检测"
 CONF_THRESHOLD = 0.5
+PERSON_EDGE_MARGIN = 0.02  # 排除贴近画面四边的局部人体（宽/高的 2%）
 
 ENTRY_DEBOUNCE_FRAMES = 3
 EXIT_DEBOUNCE_FRAMES  = 30
@@ -90,9 +99,10 @@ class DetectionThread(QThread):
                 break
 
             results = self.model.predict(frame, conf=CONF_THRESHOLD, classes=[0], verbose=False)
-            annotated_frame = results[0].plot()
+            result = filter_truncated_people(results[0], PERSON_EDGE_MARGIN)
+            annotated_frame = result.plot()
 
-            person_count = len(results[0].boxes)
+            person_count = len(result.boxes)
             person_detected = person_count > 0
             self.status_signal.emit(person_detected)
 

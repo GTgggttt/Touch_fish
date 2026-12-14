@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-YOLO防导师（代号：**摸鱼护盾 / Slacker Shield**）：基于 YOLO11 的实时人体检测 + 事件触发邮件告警。
+YOLO防导师（代号：**人体检测 / Slacker Shield**）：基于 YOLO11 的实时人体检测 + 事件触发邮件告警。
 
 ## 核心文件
 
@@ -89,7 +89,7 @@ if event:
 
 ```python
 SENDER_EMAIL / AUTHORIZATION_CODE / RECEIVER_EMAIL  # 邮件账号
-CODE_NAME              # 主题代号（默认"摸鱼护盾"）
+CODE_NAME              # 主题代号（默认"人体检测"）
 CONF_THRESHOLD         # YOLO 置信度
 ENTRY_DEBOUNCE_FRAMES  # 入场去抖
 EXIT_DEBOUNCE_FRAMES   # 离场去抖

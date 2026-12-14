@@ -8,6 +8,7 @@ from datetime import datetime
 from flask import Flask, Response, render_template_string
 
 from presence_tracker import EventType, PresenceTracker, build_alert_email
+from person_filter import filter_truncated_people
 
 # ================= 配置区域 (请修改这里) =================
 # 发送者邮箱
@@ -18,10 +19,11 @@ AUTHORIZATION_CODE = 'quidivmprdkueaae'
 RECEIVER_EMAIL = '2412231235@qq.com'
 
 # 系统代号（出现在邮件主题里）
-CODE_NAME = "摸鱼护盾"
+CODE_NAME = "人体检测"
 
 # 检测阈值 (置信度)
 CONF_THRESHOLD = 0.5
+PERSON_EDGE_MARGIN = 0.02  # 排除贴近画面四边的局部人体（宽/高的 2%）
 
 # 事件触发参数
 ENTRY_DEBOUNCE_FRAMES = 3      # 连续 N 帧检测到才确认"进入"
@@ -102,8 +104,9 @@ def detect_loop():
 
         try:
             results = model.predict(frame, conf=CONF_THRESHOLD, classes=[0], verbose=False)
-            annotated_frame = results[0].plot()
-            person_count = len(results[0].boxes)
+            result = filter_truncated_people(results[0], PERSON_EDGE_MARGIN)
+            annotated_frame = result.plot()
+            person_count = len(result.boxes)
 
             event = tracker.update(person_count, time.time())
             if event is not None:
