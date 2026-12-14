@@ -10,6 +10,10 @@
 
 ![人体检测桌面监控台的待机界面](docs/desktop-preview.png)
 
+## 告警邮件示意
+
+<img src="docs/alert-email-preview.png" alt="首次进入告警邮件，时间和附件文件名已遮盖" width="440">
+
 ## 安装
 
 ```bash
