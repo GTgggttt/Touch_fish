@@ -6,6 +6,10 @@
 - **Web 监控模式**（`human_detect_notify.py`）：浏览器实时查看检测画面，适合无头服务器/远程访问
 - **桌面 GUI 模式**（`human_detect_qt.py`）：PyQt5 本地桌面界面，带启停控制和实时日志
 
+## 桌面界面预览
+
+![人体检测桌面监控台的待机界面](docs/desktop-preview.png)
+
 ## 安装
 
 ```bash
